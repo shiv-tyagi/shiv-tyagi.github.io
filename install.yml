@@ -40,11 +40,14 @@ spec:
       initContainers:
       - name: git-clone
         image: alpine/git:v2.47.1
-        args:
-          - clone
-          - --depth=1
-          - https://github.com/shiv-tyagi/shiv-tyagi.github.io.git
-          - /tmp/html
+        command:
+        - sh
+        - -c
+        - |
+          # Clear leftovers first: the volume survives in-place pod restarts (e.g. node reboot),
+          # and git refuses to clone into a non-empty directory.
+          find /tmp/html -mindepth 1 -delete
+          git clone --depth=1 https://github.com/shiv-tyagi/shiv-tyagi.github.io.git /tmp/html
         volumeMounts:
         - name: html-content
           mountPath: /tmp/html
